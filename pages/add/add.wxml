@@ -1,0 +1,76 @@
+<view class="page">
+  <!-- 支出 / 收入 -->
+  <view class="segment type-seg">
+    <view class="segment-item {{type === 'expense' ? 'active expense' : ''}}" data-type="expense" bindtap="switchType">支出</view>
+    <view class="segment-item {{type === 'income' ? 'active income' : ''}}" data-type="income" bindtap="switchType">收入</view>
+  </view>
+
+  <!-- 金额 -->
+  <view class="amount-card card">
+    <view class="amount-head">
+      <text class="amount-label">金额</text>
+      <text class="type-chip {{type === 'income' ? 'income' : ''}}">{{type === 'expense' ? '支出' : '收入'}}</text>
+    </view>
+    <view class="amount-row">
+      <text class="currency {{type === 'income' ? 'income' : ''}}">¥</text>
+      <input
+        class="amount-input"
+        type="digit"
+        placeholder="0.00"
+        placeholder-class="amount-placeholder"
+        value="{{amountText}}"
+        bindinput="onAmountInput"
+        maxlength="11"
+      />
+    </view>
+  </view>
+
+  <!-- 分类 -->
+  <view class="block-head">
+    <text class="block-title">选择分类</text>
+    <text class="manage-link" bindtap="goManage">管理分类 ›</text>
+  </view>
+  <view class="card cat-card">
+    <view class="cat-grid">
+      <view
+        wx:for="{{categories}}"
+        wx:key="key"
+        class="cat-item"
+        data-key="{{item.key}}"
+        bindtap="chooseCategory"
+      >
+        <view
+          class="cat-icon {{item.selected ? 'selected' : ''}}"
+          style="background: {{item.iconBg}}; box-shadow: {{item.iconShadow}};"
+        >{{item.icon}}</view>
+        <text class="cat-name {{item.selected ? 'active' : ''}}">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 日期 / 备注 -->
+  <view class="block-title">补充信息</view>
+  <view class="card form-card">
+    <picker mode="date" value="{{date}}" end="{{today}}" bindchange="onDateChange">
+      <view class="form-row">
+        <text class="form-label">日期</text>
+        <text class="form-value">{{date}}</text>
+        <view class="chevron-right"></view>
+      </view>
+    </picker>
+    <view class="form-row">
+      <text class="form-label">备注</text>
+      <input
+        class="note-input"
+        placeholder="写点说明（可选）"
+        placeholder-class="note-placeholder"
+        value="{{note}}"
+        bindinput="onNoteInput"
+        maxlength="40"
+      />
+    </view>
+  </view>
+
+  <button class="save-btn" hover-class="save-btn-hover" bindtap="onSave">{{isEdit ? '保存修改' : '保存'}}</button>
+  <view class="delete-btn" wx:if="{{isEdit}}" bindtap="onDelete">删除这笔记录</view>
+</view>

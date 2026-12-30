@@ -1,0 +1,20 @@
+{
+  "description": "记账小程序",
+  "appid": "wxf7fcb81dd0ce642c",
+  "projectname": "wx-ledger",
+  "compileType": "miniprogram",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": true,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false
+  },
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

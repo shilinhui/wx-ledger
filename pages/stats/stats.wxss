@@ -1,0 +1,234 @@
+.page {
+  padding: 8rpx 28rpx 100rpx;
+  box-sizing: border-box;
+}
+
+/* 按月 / 按年 切换 */
+.mode-switch {
+  display: flex;
+  width: 280rpx;
+  margin: 0 auto 16rpx;
+  background: #E9EBEF;
+  border-radius: 999rpx;
+  padding: 4rpx;
+}
+
+.mode-item {
+  flex: 1;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #6B7280;
+  border-radius: 999rpx;
+}
+
+.mode-item.active {
+  background: #FFFFFF;
+  color: #14181F;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(20, 24, 31, 0.08);
+}
+
+.type-seg {
+  margin-bottom: 28rpx;
+}
+
+/* 合计卡片 */
+.total-card {
+  padding: 36rpx 36rpx 32rpx;
+  margin-bottom: 36rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.total-label {
+  display: block;
+  font-size: 24rpx;
+  color: #9AA1AC;
+  letter-spacing: 1rpx;
+}
+
+.total-amount {
+  display: block;
+  font-size: 68rpx;
+  font-weight: 700;
+  color: #14181F;
+  margin-top: 10rpx;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.total-amount.income {
+  color: #06B476;
+}
+
+.total-unit {
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-right: 6rpx;
+}
+
+.total-sub {
+  display: block;
+  font-size: 24rpx;
+  color: #9AA1AC;
+  margin-top: 12rpx;
+}
+
+/* 排行 */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 8rpx 20rpx;
+}
+
+.section-hint {
+  font-size: 22rpx;
+  color: #9AA1AC;
+}
+
+/* 年度：月度明细行 */
+.month-item {
+  padding: 24rpx 0 22rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.month-item:last-child {
+  border-bottom: none;
+}
+
+.month-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+}
+
+.month-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #14181F;
+  width: 110rpx;
+}
+
+.month-count {
+  font-size: 22rpx;
+  color: #9AA1AC;
+  flex: 1;
+}
+
+.month-amount {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #14181F;
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron-right {
+  width: 12rpx;
+  height: 12rpx;
+  border-top: 3rpx solid #C4C9D2;
+  border-right: 3rpx solid #C4C9D2;
+  transform: rotate(45deg);
+  margin-left: 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.rank-card {
+  padding: 12rpx 32rpx 20rpx;
+}
+
+.rank-item {
+  padding: 24rpx 0 20rpx;
+  border-bottom: 1rpx solid #F3F4F6;
+}
+
+.rank-item:last-child {
+  border-bottom: none;
+}
+
+.rank-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.rank-no {
+  width: 44rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #C4C9D2;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-no.top {
+  color: #06B476;
+}
+
+.rank-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.rank-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rank-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #14181F;
+}
+
+.rank-count {
+  font-size: 22rpx;
+  color: #9AA1AC;
+  margin-top: 4rpx;
+}
+
+.rank-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rank-amount {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #14181F;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-pct {
+  font-size: 22rpx;
+  color: #9AA1AC;
+  margin-top: 4rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  height: 12rpx;
+  background: #F1F3F5;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 6rpx;
+}

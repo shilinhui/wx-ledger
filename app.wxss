@@ -1,0 +1,146 @@
+/* 设计基调：浅灰底 + 白色大圆角卡片 + 深色汇总卡，主色墨绿 */
+page {
+  background: #F4F5F7;
+  color: #14181F;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 28rpx;
+  -webkit-font-smoothing: antialiased;
+}
+
+button::after {
+  border: none;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(20, 24, 31, 0.04);
+}
+
+/* 通用月份切换条 */
+.month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0 24rpx;
+}
+
+.month-arrow {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 4rpx 16rpx rgba(20, 24, 31, 0.05);
+}
+
+.month-arrow .chevron {
+  width: 14rpx;
+  height: 14rpx;
+  border-left: 4rpx solid #5C6470;
+  border-bottom: 4rpx solid #5C6470;
+  transform: rotate(45deg);
+  margin-left: 4rpx;
+}
+
+.month-arrow .chevron.right {
+  transform: rotate(-135deg);
+  margin-left: -4rpx;
+}
+
+.month-arrow.disabled {
+  opacity: 0.35;
+}
+
+.month-label {
+  min-width: 240rpx;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+/* 通用支出/收入分段 */
+.segment {
+  display: flex;
+  background: #E9EBEF;
+  border-radius: 999rpx;
+  padding: 6rpx;
+}
+
+.segment-item {
+  flex: 1;
+  height: 68rpx;
+  line-height: 68rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #6B7280;
+  border-radius: 999rpx;
+}
+
+.segment-item.active {
+  background: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(20, 24, 31, 0.08);
+}
+
+.segment-item.active.expense {
+  color: #F2543D;
+}
+
+.segment-item.active.income {
+  color: #06B476;
+}
+
+/* 通用空状态 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 0 80rpx;
+}
+
+.empty-art {
+  width: 168rpx;
+  height: 168rpx;
+  border-radius: 50%;
+  background: #E8F7F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32rpx;
+}
+
+.empty-sheet {
+  width: 68rpx;
+  height: 84rpx;
+  background: #FFFFFF;
+  border-radius: 12rpx;
+  box-shadow: 0 6rpx 16rpx rgba(6, 180, 118, 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.empty-line {
+  width: 36rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: #C9DED5;
+  margin: 5rpx 0;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  color: #3E4552;
+  font-weight: 500;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #9AA1AC;
+  margin-top: 12rpx;
+}

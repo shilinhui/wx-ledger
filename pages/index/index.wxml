@@ -1,0 +1,82 @@
+<view class="page">
+  <!-- 月份切换 -->
+  <view class="month-bar">
+    <view class="month-arrow" bindtap="prevMonth"><view class="chevron"></view></view>
+    <text class="month-label">{{monthLabel}}</text>
+    <view class="month-arrow {{nextDisabled ? 'disabled' : ''}}" bindtap="nextMonth"><view class="chevron right"></view></view>
+  </view>
+
+  <!-- 月度汇总（深色卡） -->
+  <view class="hero">
+    <view class="hero-orb orb-a"></view>
+    <view class="hero-orb orb-b"></view>
+    <view class="hero-body">
+      <text class="hero-label">本月支出</text>
+      <view class="hero-amount">
+        <text class="hero-unit">¥</text>
+        <text class="hero-num">{{expenseText}}</text>
+      </view>
+      <view class="hero-divider"></view>
+      <view class="hero-row">
+        <view class="hero-cell">
+          <text class="hero-cell-label">收入</text>
+          <text class="hero-cell-value">¥{{incomeText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 明细标题 -->
+  <view class="section-head" wx:if="{{hasRecords}}">
+    <text class="section-title">收支明细</text>
+    <text class="section-count">{{monthCount}} 笔</text>
+  </view>
+
+  <!-- 按天分组明细 -->
+  <block wx:if="{{hasRecords}}">
+    <view class="day-card card" wx:for="{{groups}}" wx:key="date">
+      <view class="day-head">
+        <view class="day-info">
+          <text class="day-date">{{item.dayLabel}}</text>
+          <text class="day-week">{{item.weekday}}</text>
+        </view>
+        <text class="day-total">支 ¥{{item.expenseText}}<text wx:if="{{item.hasIncome}}" class="day-income"> · 收 ¥{{item.incomeText}}</text></text>
+      </view>
+      <view
+        class="rec"
+        wx:for="{{item.items}}"
+        wx:for-item="rec"
+        wx:key="id"
+        hover-class="rec-hover"
+        data-id="{{rec.id}}"
+        bindtap="onTapRecord"
+      >
+        <view class="rec-icon" style="background: {{rec.catColor}}1a;">{{rec.catIcon}}</view>
+        <view class="rec-main">
+          <text class="rec-cat">{{rec.catName}}</text>
+          <text class="rec-note" wx:if="{{rec.note}}">{{rec.note}}</text>
+        </view>
+        <text class="rec-amount {{rec.type === 'income' ? 'income' : ''}}">{{rec.amountText}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:else>
+    <view class="empty-art">
+      <view class="empty-sheet">
+        <view class="empty-line"></view>
+        <view class="empty-line"></view>
+        <view class="empty-line"></view>
+      </view>
+    </view>
+    <text class="empty-title">这个月还没有记账</text>
+    <text class="empty-desc">点击右下角按钮，记下第一笔</text>
+  </view>
+
+  <!-- 悬浮记一笔 -->
+  <view class="fab" hover-class="fab-hover" bindtap="goAdd">
+    <view class="plus-h"></view>
+    <view class="plus-v"></view>
+  </view>
+</view>

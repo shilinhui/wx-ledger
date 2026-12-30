@@ -1,0 +1,84 @@
+<view class="page">
+  <!-- 概览卡片 -->
+  <view class="profile card">
+    <view class="profile-top">
+      <view class="avatar">记</view>
+      <view class="profile-info">
+        <text class="profile-name">记账本</text>
+        <text class="profile-desc">数据仅保存在本机 · 可手动备份</text>
+      </view>
+    </view>
+    <view class="stats">
+      <view class="stat">
+        <text class="stat-num">{{recordCount}}</text>
+        <text class="stat-label">全部记录</text>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <text class="stat-num">{{expenseTotalText}}</text>
+        <text class="stat-label">累计支出</text>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <text class="stat-num">{{incomeTotalText}}</text>
+        <text class="stat-label">累计收入</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 备份 -->
+  <view class="group-title">备份与恢复</view>
+  <view class="card group">
+    <view class="action" hover-class="action-hover" bindtap="onExportFile">
+      <view class="badge badge-green">发</view>
+      <view class="action-main">
+        <text class="action-name">导出备份到聊天</text>
+        <text class="action-desc">生成 JSON 文件，转发给文件传输助手或自己</text>
+      </view>
+      <view class="chevron-right"></view>
+    </view>
+
+    <view class="action" hover-class="action-hover" bindtap="onImportFile">
+      <view class="badge badge-blue">收</view>
+      <view class="action-main">
+        <text class="action-name">从聊天文件导入</text>
+        <text class="action-desc">选择之前导出的 .json 备份恢复，自动跳过重复记录</text>
+      </view>
+      <view class="chevron-right"></view>
+    </view>
+
+    <view class="action" hover-class="action-hover" bindtap="onExportCopy">
+      <view class="badge badge-amber">复</view>
+      <view class="action-main">
+        <text class="action-name">复制备份到剪贴板</text>
+        <text class="action-desc">内容较长，适合粘贴到备忘录等地方暂存</text>
+      </view>
+      <view class="chevron-right"></view>
+    </view>
+
+    <view class="action" hover-class="action-hover" bindtap="onImportClipboard">
+      <view class="badge badge-purple">贴</view>
+      <view class="action-main">
+        <text class="action-name">从剪贴板导入</text>
+        <text class="action-desc">粘贴之前复制的备份内容并恢复</text>
+      </view>
+      <view class="chevron-right"></view>
+    </view>
+  </view>
+
+  <view class="hint">换手机时：旧手机「导出备份到聊天」→ 新手机「从聊天文件导入」即可恢复全部账单。</view>
+
+  <!-- 清空 -->
+  <view class="card group">
+    <view class="action" hover-class="action-hover" bindtap="onClearAll">
+      <view class="badge badge-red">删</view>
+      <view class="action-main">
+        <text class="action-name danger-text">清空所有账单</text>
+        <text class="action-desc">删除本机全部记录，不可恢复</text>
+      </view>
+      <view class="chevron-right"></view>
+    </view>
+  </view>
+
+  <view class="about">记账本 v1.2.0</view>
+</view>

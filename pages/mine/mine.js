@@ -157,11 +157,15 @@ Page({
           // 先导入自定义分类，再导入账单（账单里的自定义分类才能匹配上）
           const catRes = store.importCategories(data && !Array.isArray(data) ? data.categories : [])
           const delRes = store.importDeletedCategories(data && !Array.isArray(data) ? data.deletedCategories : [])
+          const ovRes = store.importCategoryOverrides(data && !Array.isArray(data) ? data.categoryOverrides : {})
+          const ordRes = store.importCategoryOrder(data && !Array.isArray(data) ? data.categoryOrder : {})
           const result = store.importRecords(list, 'merge')
           this.refresh()
           let msg = '新增 ' + result.imported + ' 条，跳过 ' + result.skipped + ' 条，当前共 ' + result.total + ' 条。'
           if (catRes.imported > 0) msg += ' 新增自定义分类 ' + catRes.imported + ' 个。'
           if (delRes.imported > 0) msg += ' 同步隐藏默认分类 ' + delRes.imported + ' 个。'
+          if (ovRes.imported > 0) msg += ' 同步分类修改 ' + ovRes.imported + ' 个。'
+          if (ordRes.imported > 0) msg += ' 同步分类排序。'
           wx.showModal({
             title: '导入完成',
             content: msg,

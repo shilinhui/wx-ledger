@@ -104,7 +104,7 @@
 /* 分类卡片 */
 .cat-card {
   padding: 16rpx 12rpx 8rpx;
-  margin-bottom: 36rpx;
+  margin-bottom: 48rpx;
 }
 
 .cat-grid {
@@ -149,7 +149,7 @@
 /* 表单卡片 */
 .form-card {
   padding: 4rpx 32rpx;
-  margin-bottom: 48rpx;
+  margin-bottom: 36rpx;
 }
 
 .form-row {

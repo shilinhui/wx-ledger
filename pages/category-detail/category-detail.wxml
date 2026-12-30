@@ -1,0 +1,56 @@
+<view class="page">
+  <!-- 分类汇总 -->
+  <view class="head-card card">
+    <view class="head-top">
+      <view class="head-icon" style="background: {{catColor}}1a;">{{catIcon}}</view>
+      <view class="head-main">
+        <text class="head-name">{{catName}}</text>
+        <text class="head-period">{{periodLabel}} · {{type === 'expense' ? '支出' : '收入'}} · {{totalCount}} 笔</text>
+      </view>
+      <view class="head-total-wrap">
+        <text class="head-total-label">合计</text>
+        <text class="head-total {{type === 'income' ? 'income' : ''}}">¥{{totalText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 按天分组明细 -->
+  <block wx:if="{{!isEmpty}}">
+    <view class="day-card card" wx:for="{{groups}}" wx:key="date">
+      <view class="day-head">
+        <view class="day-info">
+          <text class="day-date">{{item.dayLabel}}</text>
+          <text class="day-week">{{item.weekday}}</text>
+        </view>
+        <text class="day-total">小计 ¥{{item.dayTotalText}}</text>
+      </view>
+      <view
+        class="rec"
+        wx:for="{{item.items}}"
+        wx:for-item="rec"
+        wx:key="id"
+        hover-class="rec-hover"
+        data-id="{{rec.id}}"
+        bindtap="onTapRecord"
+      >
+        <text class="rec-note">{{rec.note}}</text>
+        <text class="rec-amount {{type === 'income' ? 'income' : ''}}">¥{{rec.amountText}}</text>
+        <view class="chevron-right"></view>
+      </view>
+    </view>
+    <view class="tip">点击某一笔可查看或修改该记录</view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:else>
+    <view class="empty-art">
+      <view class="empty-sheet">
+        <view class="empty-line"></view>
+        <view class="empty-line"></view>
+        <view class="empty-line"></view>
+      </view>
+    </view>
+    <text class="empty-title">该分类在这个周期内没有记录</text>
+    <text class="empty-desc">可能已被修改或删除</text>
+  </view>
+</view>

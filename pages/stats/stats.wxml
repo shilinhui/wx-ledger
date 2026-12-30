@@ -1,7 +1,8 @@
 <view class="page">
-  <!-- 按月 / 按年 -->
+  <!-- 按月 / 按周 / 按年 -->
   <view class="mode-switch">
     <view class="mode-item {{mode === 'month' ? 'active' : ''}}" data-mode="month" bindtap="switchMode">按月</view>
+    <view class="mode-item {{mode === 'week' ? 'active' : ''}}" data-mode="week" bindtap="switchMode">按周</view>
     <view class="mode-item {{mode === 'year' ? 'active' : ''}}" data-mode="year" bindtap="switchMode">按年</view>
   </view>
 
@@ -24,6 +25,27 @@
     <text class="total-amount {{type === 'income' ? 'income' : ''}}"><text class="total-unit">¥</text>{{totalText}}</text>
     <text class="total-sub">共 {{totalCount}} 笔记录</text>
   </view>
+
+  <!-- 周视图：每日明细 -->
+  <block wx:if="{{mode === 'week' && days.length > 0}}">
+    <view class="section-head">
+      <text class="section-title">每日明细</text>
+      <text class="section-hint">点日期看该月</text>
+    </view>
+    <view class="rank-card card">
+      <view class="month-item" wx:for="{{days}}" wx:key="key" data-ym="{{item.ym}}" bindtap="onSelectDay">
+        <view class="month-head">
+          <text class="month-name day-name">{{item.label}}</text>
+          <text class="month-count">{{item.count}} 笔</text>
+          <text class="month-amount">{{item.amountText}}</text>
+          <view class="chevron-right"></view>
+        </view>
+        <view class="bar-track">
+          <view class="bar-fill" style="{{item.barStyle}}"></view>
+        </view>
+      </view>
+    </view>
+  </block>
 
   <!-- 年度视图：月度明细 -->
   <block wx:if="{{mode === 'year' && months.length > 0}}">
@@ -50,9 +72,10 @@
   <block wx:if="{{!isEmpty}}">
     <view class="section-head">
       <text class="section-title">分类排行</text>
+      <text class="section-hint">点分类看每笔明细</text>
     </view>
     <view class="rank-card card">
-      <view class="rank-item" wx:for="{{items}}" wx:key="key">
+      <view class="rank-item" wx:for="{{items}}" wx:key="key" data-key="{{item.key}}" bindtap="onTapCategory">
         <view class="rank-head">
           <text class="rank-no {{index < 3 ? 'top' : ''}}">{{item.rankText}}</text>
           <view class="rank-icon" style="{{item.iconStyle}}">{{item.icon}}</view>
@@ -64,6 +87,7 @@
             <text class="rank-amount">{{item.amountText}}</text>
             <text class="rank-pct">{{item.pctText}}</text>
           </view>
+          <view class="chevron-right"></view>
         </view>
         <view class="bar-track">
           <view class="bar-fill" style="{{item.barStyle}}"></view>
@@ -81,7 +105,7 @@
         <view class="empty-line"></view>
       </view>
     </view>
-    <text class="empty-title">这个{{mode === 'year' ? '年' : '月'}}没有{{type === 'expense' ? '支出' : '收入'}}记录</text>
+    <text class="empty-title">这{{mode === 'year' ? '个年' : (mode === 'week' ? '周' : '个月')}}没有{{type === 'expense' ? '支出' : '收入'}}记录</text>
     <text class="empty-desc">记一笔后这里会自动生成排行</text>
   </view>
 </view>

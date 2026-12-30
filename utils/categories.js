@@ -31,6 +31,8 @@ const FALLBACK = { key: 'unknown', name: '未分类', icon: '❓', color: '#b0b5
 
 const CUSTOM_STORAGE_KEY = 'ledger_custom_categories_v1'
 const DELETED_STORAGE_KEY = 'ledger_deleted_builtin_categories_v1'
+const OVERRIDE_STORAGE_KEY = 'ledger_category_overrides_v1'
+const ORDER_STORAGE_KEY = 'ledger_category_order_v1'
 const CUSTOM_KEY_PREFIX = 'c_'
 const NAME_MAX = 8
 
@@ -40,12 +42,24 @@ Object.keys(CATEGORIES).forEach(t => {
   CATEGORIES[t].forEach(c => { BUILTIN_TYPE[c.key] = t })
 })
 
-// 新建分类时可选图标与颜色
-const ICON_OPTIONS = [
-  '🍜', '🍔', '☕', '🧋', '🍎', '🛒', '👕', '💄', '🚗', '🚌',
-  '🚇', '✈️', '🏠', '💡', '📱', '🎮', '🎬', '🎵', '⚽', '📚',
-  '💊', '🐱', '🎁', '👜', '💰', '📈', '💼', '🧾', '📦', '❤️'
+// 新建/编辑分类时可选图标，按大分类分组展示
+const ICON_GROUPS = [
+  { name: '餐饮美食', icons: ['🍜', '🍔', '🥡', '🍱', '🍕', '🍰', '🧁', '🍿', '🍪', '🍬', '🍎', '🍉', '☕', '🧋', '🍺'] },
+  { name: '购物超市', icons: ['🛒', '🏪', '🏬', '👜', '🧾', '📦'] },
+  { name: '服饰美容', icons: ['👗', '👔', '👟', '💄', '💅', '🧴'] },
+  { name: '居家日用', icons: ['🏠', '💡', '💧', '⚡', '🔥', '🧻', '🔧'] },
+  { name: '母婴儿童', icons: ['👶', '🍼', '🧷', '🧸', '🎈'] },
+  { name: '交通出行', icons: ['🚗', '🚌', '🚇', '🚕', '⛽', '🚲', '✈️', '🧳'] },
+  { name: '休闲娱乐', icons: ['🎮', '🎯', '🎬', '🎵', '🎤', '🎨', '⚽', '🏀', '🎡', '⛱️'] },
+  { name: '医疗学习', icons: ['💊', '🏥', '📚', '✏️', '🎓'] },
+  { name: '数码通讯', icons: ['📱', '💻', '🎧'] },
+  { name: '收入理财', icons: ['📈', '💼', '💰', '🛡️'] },
+  { name: '人情礼物', icons: ['🧧', '🎁', '❤️'] },
+  { name: '宠物自然', icons: ['🐱', '🐶', '🐟', '🌿'] }
 ]
+
+// 扁平列表（供默认值与校验使用）
+const ICON_OPTIONS = ICON_GROUPS.reduce((arr, g) => arr.concat(g.icons), [])
 
 const COLOR_OPTIONS = [
   '#ff8a3d', '#f25ec0', '#f05b5b', '#e0a800', '#07c160', '#19b8a6',
@@ -149,6 +163,100 @@ function getDeletedBuiltinKeys(type) {
   return type ? list.filter(k => BUILTIN_TYPE[k] === type) : list
 }
 
+// ---- 内置分类的名称/图标/颜色覆盖 ----
+
+function builtinDefault(key) {
+  const type = BUILTIN_TYPE[key]
+  if (!type) return null
+  return (CATEGORIES[type] || []).find(c => c.key === key) || null
+}
+
+// 清洗对某个内置分类的覆盖项，非法或缺省字段回退到内置默认值
+function sanitizeOverride(key, raw) {
+  const base = builtinDefault(key)
+  if (!base || key === OTHER_KEY[BUILTIN_TYPE[key]]) return null
+  if (!raw || typeof raw !== 'object') return null
+  const name = normalizeName(raw.name)
+  return {
+    name: name && Array.from(name).length <= NAME_MAX ? name : base.name,
+    icon: normalizeIcon(raw.icon || base.icon),
+    color: validColor(raw.color) ? raw.color.toLowerCase() : base.color
+  }
+}
+
+function readOverrides() {
+  try {
+    const obj = wx.getStorageSync(OVERRIDE_STORAGE_KEY)
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {}
+    const out = {}
+    Object.keys(obj).forEach(k => {
+      if (!BUILTIN_TYPE[k] || k === OTHER_KEY[BUILTIN_TYPE[k]]) return
+      const item = sanitizeOverride(k, obj[k])
+      if (item) out[k] = item
+    })
+    return out
+  } catch (e) {
+    console.warn('读取分类覆盖失败', e)
+    return {}
+  }
+}
+
+function saveOverrides(obj) {
+  try {
+    wx.setStorageSync(OVERRIDE_STORAGE_KEY, obj)
+  } catch (e) {
+    console.warn('保存分类覆盖失败', e)
+  }
+}
+
+// 供备份导出
+function getCategoryOverrides() {
+  return readOverrides()
+}
+
+function updateBuiltinCategory(key, patch) {
+  const type = BUILTIN_TYPE[key]
+  if (!type) throw new Error('只能修改内置分类')
+  if (key === OTHER_KEY[type]) throw new Error('「其他」为保底分类，不能修改')
+  const base = builtinDefault(key)
+  const overrides = readOverrides()
+  const cur = overrides[key] || { name: base.name, icon: base.icon, color: base.color }
+  const next = {
+    name: patch.name !== undefined ? normalizeName(patch.name) : cur.name,
+    icon: patch.icon !== undefined ? normalizeIcon(patch.icon) : cur.icon,
+    color: patch.color !== undefined && validColor(patch.color) ? patch.color.toLowerCase() : cur.color
+  }
+  const err = validateName(type, next.name, key)
+  if (err) throw new Error(err)
+  overrides[key] = next
+  saveOverrides(overrides)
+  return Object.assign({}, base, next)
+}
+
+// 备份导入：合并内置分类的修改
+function importCategoryOverrides(rawObj) {
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return { imported: 0, skipped: 0 }
+  const overrides = readOverrides()
+  let imported = 0
+  let skipped = 0
+  Object.keys(rawObj).forEach(key => {
+    const item = sanitizeOverride(key, rawObj[key])
+    if (!item) {
+      skipped++
+      return
+    }
+    const old = overrides[key]
+    if (old && old.name === item.name && old.icon === item.icon && old.color === item.color) {
+      skipped++
+      return
+    }
+    overrides[key] = item
+    imported++
+  })
+  if (imported > 0) saveOverrides(overrides)
+  return { imported, skipped }
+}
+
 function removeBuiltinCategory(key) {
   const type = BUILTIN_TYPE[key]
   if (!type) throw new Error('不是内置分类')
@@ -157,6 +265,11 @@ function removeBuiltinCategory(key) {
   if (list.indexOf(key) === -1) {
     list.push(key)
     saveDeletedBuiltin(list)
+  }
+  const overrides = readOverrides()
+  if (overrides[key]) {
+    delete overrides[key]
+    saveOverrides(overrides)
   }
 }
 
@@ -170,6 +283,7 @@ function restoreBuiltinCategories(type) {
   getCategories(type).forEach(c => { activeNames[c.name] = true })
   let restored = 0
   let skipped = 0
+  const restoredKeys = []
   target.forEach(k => {
     const b = (CATEGORIES[type] || []).find(c => c.key === k)
     if (!b) return
@@ -179,9 +293,22 @@ function restoreBuiltinCategories(type) {
       return
     }
     activeNames[b.name] = true
+    restoredKeys.push(k)
     restored++
   })
   saveDeletedBuiltin(remain)
+  // 恢复默认时，一并清掉这些分类之前改过的名称/图标/颜色
+  if (restoredKeys.length > 0) {
+    const overrides = readOverrides()
+    let changed = false
+    restoredKeys.forEach(k => {
+      if (overrides[k]) {
+        delete overrides[k]
+        changed = true
+      }
+    })
+    if (changed) saveOverrides(overrides)
+  }
   return { restored, skipped }
 }
 
@@ -206,13 +333,113 @@ function importDeletedBuiltinKeys(rawList) {
   return { imported, skipped }
 }
 
-// 内置（过滤已删）+ 自定义
+// ---- 分类排序 ----
+
+function readOrderObj() {
+  try {
+    const obj = wx.getStorageSync(ORDER_STORAGE_KEY)
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { expense: [], income: [] }
+    const norm = arr => {
+      if (!Array.isArray(arr)) return []
+      const seen = {}
+      return arr.filter(k => {
+        if (typeof k !== 'string' || !k || seen[k]) return false
+        seen[k] = true
+        return true
+      })
+    }
+    return { expense: norm(obj.expense), income: norm(obj.income) }
+  } catch (e) {
+    console.warn('读取分类顺序失败', e)
+    return { expense: [], income: [] }
+  }
+}
+
+function saveOrderObj(obj) {
+  try {
+    wx.setStorageSync(ORDER_STORAGE_KEY, obj)
+  } catch (e) {
+    console.warn('保存分类顺序失败', e)
+  }
+}
+
+// 返回 { expense: [key...], income: [key...] }（供备份导出）
+function getCategoryOrder() {
+  return readOrderObj()
+}
+
+function saveCategoryOrder(type, keys) {
+  if (!validType(type)) throw new Error('分类类型不正确')
+  const seen = {}
+  const clean = (Array.isArray(keys) ? keys : []).filter(k => {
+    if (typeof k !== 'string' || !k || seen[k]) return false
+    seen[k] = true
+    return true
+  })
+  const obj = readOrderObj()
+  obj[type] = clean
+  saveOrderObj(obj)
+}
+
+// 按保存的顺序排序：在顺序表里的按表排，不在的保持原顺序追加在后面
+function applyOrder(type, list) {
+  const order = readOrderObj()[type]
+  if (!order || order.length === 0) return list
+  const pos = {}
+  order.forEach((k, i) => { pos[k] = i })
+  const inOrder = []
+  const rest = []
+  list.forEach((c, i) => {
+    if (pos[c.key] !== undefined) inOrder.push({ c, p: pos[c.key], i })
+    else rest.push(c)
+  })
+  inOrder.sort((a, b) => a.p - b.p || a.i - b.i)
+  return inOrder.map(x => x.c).concat(rest)
+}
+
+// 备份导入：合并分类顺序（以备份为准，备份里没有的本地 key 追加在后）
+function importCategoryOrder(rawObj) {
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return { imported: 0, skipped: 0 }
+  const cur = readOrderObj()
+  let imported = 0
+  let skipped = 0
+  ;['expense', 'income'].forEach(type => {
+    const incoming = Array.isArray(rawObj[type]) ? rawObj[type] : []
+    if (incoming.length === 0) return
+    const seen = {}
+    const merged = []
+    incoming.forEach(k => {
+      if (typeof k !== 'string' || !k || seen[k]) return
+      seen[k] = true
+      merged.push(k)
+    })
+    ;(cur[type] || []).forEach(k => {
+      if (!seen[k]) {
+        seen[k] = true
+        merged.push(k)
+      }
+    })
+    const same = merged.length === cur[type].length && merged.every((k, i) => k === cur[type][i])
+    if (same) skipped++
+    else {
+      cur[type] = merged
+      imported++
+    }
+  })
+  if (imported > 0) saveOrderObj(cur)
+  return { imported, skipped }
+}
+
+// 内置（过滤已删、应用改名/换图标覆盖、按保存顺序排序）+ 自定义
 function getCategories(type) {
   const deleted = {}
   readDeletedBuiltin().forEach(k => { deleted[k] = true })
-  const builtin = (CATEGORIES[type] || EXPENSE_CATEGORIES).filter(c => !deleted[c.key])
+  const overrides = readOverrides()
+  const builtin = (CATEGORIES[type] || EXPENSE_CATEGORIES)
+    .filter(c => !deleted[c.key])
+    .map(c => (overrides[c.key] ? Object.assign({}, c, overrides[c.key]) : c))
   const custom = getCustomCategories().filter(c => c.type === type)
-  return builtin.concat(custom)
+  return applyOrder(type, builtin.concat(custom))
 }
 
 function getCategory(type, key) {
@@ -309,6 +536,7 @@ module.exports = {
   DELETED_STORAGE_KEY,
   NAME_MAX,
   ICON_OPTIONS,
+  ICON_GROUPS,
   COLOR_OPTIONS,
   getCustomCategories,
   saveCustomCategories,
@@ -322,5 +550,11 @@ module.exports = {
   getDeletedBuiltinKeys,
   removeBuiltinCategory,
   restoreBuiltinCategories,
-  importDeletedBuiltinKeys
+  importDeletedBuiltinKeys,
+  getCategoryOverrides,
+  updateBuiltinCategory,
+  importCategoryOverrides,
+  getCategoryOrder,
+  saveCategoryOrder,
+  importCategoryOrder
 }

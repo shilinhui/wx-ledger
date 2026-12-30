@@ -7,19 +7,26 @@ Page({
     list: [],
     customCount: 0,
     deletedCount: 0,
+    dragKey: '',
+    dragIndex: -1,
+    dragOffset: 0,
     editingKey: '',
     name: '',
-    icons: [],
+    iconGroups: [],
     colors: [],
     selIcon: '',
     selColor: ''
   },
 
   onLoad(options) {
+    // 管理分类页禁用转发菜单
+    if (typeof wx.hideShareMenu === 'function') {
+      wx.hideShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })
+    }
     const type = options && options.type === 'income' ? 'income' : 'expense'
     this.setData({
       type,
-      icons: cats.ICON_OPTIONS,
+      iconGroups: cats.ICON_GROUPS,
       colors: cats.COLOR_OPTIONS,
       selIcon: cats.ICON_OPTIONS[0],
       selColor: cats.COLOR_OPTIONS[0]
@@ -40,6 +47,7 @@ Page({
       icon: c.icon,
       color: c.color,
       custom: customKeys.indexOf(c.key) !== -1,
+      canEdit: c.key !== otherKey,
       canDelete: c.key !== otherKey,
       iconStyle: 'background:' + c.color + '1a;',
       count: store.countCategoryUsage(type, c.key)
@@ -83,8 +91,8 @@ Page({
 
   onEdit(e) {
     const key = e.currentTarget.dataset.key
-    const item = cats.getCustomCategories().find(c => c.key === key && c.type === this.data.type)
-    if (!item) return
+    const item = this.data.list.find(c => c.key === key)
+    if (!item || !item.canEdit) return
     this.setData({
       editingKey: key,
       name: item.name,
@@ -105,7 +113,9 @@ Page({
     }
     try {
       if (this.data.editingKey) {
-        cats.updateCustomCategory(this.data.editingKey, payload)
+        const item = this.data.list.find(c => c.key === this.data.editingKey)
+        if (item && item.custom) cats.updateCustomCategory(this.data.editingKey, payload)
+        else cats.updateBuiltinCategory(this.data.editingKey, payload)
         wx.showToast({ title: '已保存', icon: 'success' })
       } else {
         cats.addCustomCategory(Object.assign({ type: this.data.type }, payload))
@@ -159,6 +169,58 @@ Page({
     } else {
       doRemove()
     }
+  },
+
+  // ---- 拖动排序（按住右侧 ≡ 手柄）----
+  onDragStart(e) {
+    if (this.data.list.length < 2) return
+    const key = e.currentTarget.dataset.key
+    const idx = this.data.list.findIndex(c => c.key === key)
+    const touch = e.touches && e.touches[0]
+    if (idx === -1 || !touch) return
+    const info = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()
+    const rowH = 112 * (info.windowWidth / 750) // 与 wxss 中 .cat-row 高度 112rpx 对应
+    this._drag = { idx, startY: touch.clientY, rowH }
+    this.setData({ dragKey: key, dragIndex: idx, dragOffset: 0 })
+  },
+
+  onDragMove(e) {
+    if (!this._drag) return
+    const touch = e.touches && e.touches[0]
+    if (!touch) return
+    const d = this._drag
+    let dy = touch.clientY - d.startY
+    const minDy = -d.idx * d.rowH
+    const maxDy = (this.data.list.length - 1 - d.idx) * d.rowH
+    if (dy < minDy) dy = minDy
+    if (dy > maxDy) dy = maxDy
+    this.setData({ dragOffset: dy })
+  },
+
+  onDragEnd() {
+    if (!this._drag) return
+    const d = this._drag
+    this._drag = null
+    const delta = Math.round(this.data.dragOffset / d.rowH)
+    const list = this.data.list.slice()
+    const from = d.idx
+    const to = Math.max(0, Math.min(list.length - 1, from + delta))
+    if (to !== from) {
+      const moved = list.splice(from, 1)[0]
+      list.splice(to, 0, moved)
+      try {
+        cats.saveCategoryOrder(this.data.type, list.map(c => c.key))
+      } catch (err) {
+        wx.showToast({ title: err.message || '保存顺序失败', icon: 'none' })
+      }
+    }
+    this.setData({ dragKey: '', dragIndex: -1, dragOffset: 0 })
+    if (to !== from) this.load()
+  },
+
+  onDragCancel() {
+    this._drag = null
+    this.setData({ dragKey: '', dragIndex: -1, dragOffset: 0 })
   },
 
   // 恢复被删除的内置分类

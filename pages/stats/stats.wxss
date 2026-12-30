@@ -3,10 +3,10 @@
   box-sizing: border-box;
 }
 
-/* 按月 / 按年 切换 */
+/* 按月 / 按周 / 按年 切换 */
 .mode-switch {
   display: flex;
-  width: 280rpx;
+  width: 420rpx;
   margin: 0 auto 16rpx;
   background: #E9EBEF;
   border-radius: 999rpx;
@@ -110,6 +110,10 @@
   font-weight: 600;
   color: #14181F;
   width: 110rpx;
+}
+
+.month-name.day-name {
+  width: 200rpx;
 }
 
 .month-count {
@@ -231,4 +235,14 @@
 .bar-fill {
   height: 100%;
   border-radius: 6rpx;
+}
+
+.rank-head .chevron-right {
+  width: 12rpx;
+  height: 12rpx;
+  border-top: 3rpx solid #C4C9D2;
+  border-right: 3rpx solid #C4C9D2;
+  transform: rotate(45deg);
+  margin-left: 14rpx;
+  flex-shrink: 0;
 }

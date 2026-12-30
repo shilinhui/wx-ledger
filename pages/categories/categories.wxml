@@ -21,14 +21,18 @@
     </view>
 
     <text class="sub-label">图标</text>
-    <view class="icon-grid">
-      <view
-        wx:for="{{icons}}"
-        wx:key="*this"
-        class="icon-item {{selIcon === item ? 'active' : ''}}"
-        data-icon="{{item}}"
-        bindtap="chooseIcon"
-      >{{item}}</view>
+    <view class="icon-group" wx:for="{{iconGroups}}" wx:key="name" wx:for-item="group">
+      <text class="group-label">{{group.name}}</text>
+      <view class="icon-grid">
+        <view
+          wx:for="{{group.icons}}"
+          wx:key="*this"
+          wx:for-item="ic"
+          class="icon-item {{selIcon === ic ? 'active' : ''}}"
+          data-icon="{{ic}}"
+          bindtap="chooseIcon"
+        >{{ic}}</view>
+      </view>
     </view>
 
     <text class="sub-label">颜色</text>
@@ -52,24 +56,34 @@
   <!-- 已有分类 -->
   <view class="block-title">已有分类<text class="block-sub">（自定义 {{customCount}} 个）</text></view>
   <view class="card list-card">
-    <view class="cat-row" wx:for="{{list}}" wx:key="key">
+    <view
+      class="cat-row {{dragKey === item.key ? 'dragging' : ''}}"
+      style="{{dragKey === item.key ? 'transform: translateY(' + dragOffset + 'px);' : ''}}"
+      wx:for="{{list}}"
+      wx:key="key"
+    >
       <view class="cat-icon" style="{{item.iconStyle}}">{{item.icon}}</view>
       <view class="cat-main">
         <text class="cat-name">{{item.name}}</text>
         <text class="cat-meta">{{item.custom ? '自定义' : '内置'}} · {{item.count}} 笔</text>
       </view>
-      <block wx:if="{{item.custom}}">
+      <block wx:if="{{item.canEdit}}">
         <view class="row-btn" data-key="{{item.key}}" bindtap="onEdit">编辑</view>
         <view class="row-btn danger" data-key="{{item.key}}" bindtap="onRemove">删除</view>
       </block>
-      <block wx:elif="{{item.canDelete}}">
-        <view class="row-btn danger" data-key="{{item.key}}" bindtap="onRemove">删除</view>
-      </block>
       <text class="lock" wx:else>默认</text>
+      <view
+        class="drag-handle"
+        catchtouchmove="onDragMove"
+        bindtouchstart="onDragStart"
+        bindtouchend="onDragEnd"
+        bindtouchcancel="onDragCancel"
+        data-key="{{item.key}}"
+      >≡</view>
     </view>
   </view>
 
   <view class="restore-link" wx:if="{{deletedCount > 0}}" bindtap="onRestoreBuiltins">已删除 {{deletedCount}} 个默认分类，点此恢复</view>
 
-  <view class="tip">「其他」为保底分类不能删除。删除分类后，原有用该分类的账单会归入「其他」；默认分类删除后可通过上方链接恢复。</view>
+  <view class="tip">「其他」为保底分类，不能修改或删除。修改内置分类后可在删除后通过「恢复默认分类」还原为初始名称与图标；删除分类后，原有用该分类的账单会归入「其他」；按住右侧 ≡ 可拖动调整顺序。</view>
 </view>

@@ -3,7 +3,7 @@ const cats = require('./categories')
 
 const STORAGE_KEY = 'ledger_records_v1'
 const BACKUP_APP = 'wx-ledger'
-const BACKUP_VERSION = 3
+const BACKUP_VERSION = 5
 const MAX_AMOUNT = 99999999.99 // 与记一笔页输入限制一致（8 位整数 + 2 位小数）
 
 // YYYY-MM-DD 且是真实存在的日期
@@ -95,6 +95,8 @@ function buildBackup() {
     count: getRecords().length,
     categories: cats.getCustomCategories(),
     deletedCategories: cats.getDeletedBuiltinKeys(),
+    categoryOverrides: cats.getCategoryOverrides(),
+    categoryOrder: cats.getCategoryOrder(),
     records: getRecords()
   }
 }
@@ -107,6 +109,16 @@ function importCategories(rawList) {
 // 备份导入被删除的内置分类标记
 function importDeletedCategories(rawList) {
   return cats.importDeletedBuiltinKeys(rawList)
+}
+
+// 备份导入内置分类的名称/图标/颜色修改
+function importCategoryOverrides(rawObj) {
+  return cats.importCategoryOverrides(rawObj)
+}
+
+// 备份导入分类排序
+function importCategoryOrder(rawObj) {
+  return cats.importCategoryOrder(rawObj)
 }
 
 // 某分类被多少笔账单使用
@@ -245,6 +257,8 @@ module.exports = {
   buildBackup,
   importCategories,
   importDeletedCategories,
+  importCategoryOverrides,
+  importCategoryOrder,
   countCategoryUsage,
   migrateCategory,
   sanitizeRecord,

@@ -4,7 +4,8 @@
     "pages/add/add",
     "pages/stats/stats",
     "pages/mine/mine",
-    "pages/categories/categories"
+    "pages/categories/categories",
+    "pages/category-detail/category-detail"
   ],
   "window": {
     "navigationBarTitleText": "记账本",

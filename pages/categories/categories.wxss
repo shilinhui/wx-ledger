@@ -58,6 +58,18 @@
   margin: 16rpx 0 12rpx;
 }
 
+/* 图标分组 */
+.icon-group {
+  margin-bottom: 8rpx;
+}
+
+.group-label {
+  display: block;
+  font-size: 22rpx;
+  color: #9AA1AC;
+  margin: 16rpx 0 8rpx 6rpx;
+}
+
 /* 图标网格 */
 .icon-grid {
   display: flex;
@@ -142,12 +154,36 @@
 .cat-row {
   display: flex;
   align-items: center;
-  padding: 24rpx 0;
+  height: 112rpx;
+  padding: 0;
   border-bottom: 1rpx solid #F3F4F6;
+  background: #FFFFFF;
+  box-sizing: border-box;
 }
 
 .cat-row:last-child {
   border-bottom: none;
+}
+
+.cat-row.dragging {
+  position: relative;
+  z-index: 20;
+  border-radius: 20rpx;
+  border-bottom-color: transparent;
+  box-shadow: 0 12rpx 32rpx rgba(20, 24, 31, 0.16);
+  transition: none;
+}
+
+.drag-handle {
+  width: 56rpx;
+  height: 112rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #C4C9D2;
+  font-size: 36rpx;
+  flex-shrink: 0;
+  margin-left: 4rpx;
 }
 
 .cat-icon {

@@ -1,8 +1,8 @@
 <view class="page">
-  <!-- 按月 / 按周 / 按年 -->
+  <!-- 按周 / 按月 / 按年 -->
   <view class="mode-switch">
-    <view class="mode-item {{mode === 'month' ? 'active' : ''}}" data-mode="month" bindtap="switchMode">按月</view>
     <view class="mode-item {{mode === 'week' ? 'active' : ''}}" data-mode="week" bindtap="switchMode">按周</view>
+    <view class="mode-item {{mode === 'month' ? 'active' : ''}}" data-mode="month" bindtap="switchMode">按月</view>
     <view class="mode-item {{mode === 'year' ? 'active' : ''}}" data-mode="year" bindtap="switchMode">按年</view>
   </view>
 
